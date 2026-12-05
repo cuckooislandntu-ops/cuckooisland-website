@@ -8,7 +8,7 @@ import { CLUBS, CLUB_INTROS, COLUMN_POSTS, ENTRIES, POSTS, REGION_LABEL, SERIES_
 import { isApproved, useMember } from '@/lib/member'
 import { EntryCard } from '@/pages/Resources'
 import EditLink from '@/components/EditLink'
-import { to } from '@/lib/site'
+import { MEMBERS_VISIBLE, to } from '@/lib/site'
 
 const IG = () => <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>
 
@@ -178,10 +178,12 @@ export default function Article({ id }: { id: string }) {
                 <h2>布穀島社</h2>
                 <p>串聯全台教育服務性社團，交流經驗、共享資源、一起成長。你分享一份經驗，就能接住上千份。</p>
                 <div className="publisher-act">
-                  {member
-                    ? <a className="btn primary" href={to('member')}>到會員專區</a>
-                    : <a className="btn primary" href={to('join')}>加入島鏈</a>}
-                  <a className="btn ghost" href={to('about')}>認識布穀島社</a>
+                  {!MEMBERS_VISIBLE
+                    ? <a className="btn primary" href={to('about')}>認識布穀島社</a>
+                    : <>{member
+                      ? <a className="btn primary" href={to('member')}>到會員專區</a>
+                      : <a className="btn primary" href={to('join')}>加入島鏈</a>}
+                    <a className="btn ghost" href={to('about')}>認識布穀島社</a></>}
                 </div>
               </div>
             </section>

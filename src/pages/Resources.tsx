@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label'
 import { CAT_COLLECTION, ENTRIES, PUBLIC_ENTRIES, isMemberCat, newestFirst } from '@/lib/content'
 import EditLink from '@/components/EditLink'
 import type { Cat, Entry } from '@/lib/content'
-import { to } from '@/lib/site'
+import { MEMBERS_VISIBLE, to } from '@/lib/site'
 import { MEMBER_ENABLED, isApproved, signIn, useMember } from '@/lib/member'
 
 const PERSONA: Record<Cat, { label: string; bg: string; badge: string; lines: string[]; subs: string[] }> = {
@@ -21,7 +21,8 @@ activity: { label: '團隊活動', bg: '#D5EDC9', badge: '#B4531B', subs: [],
     template: { label: '模板', bg: '#EADFCB', badge: '#7A5C3E', subs: [],
     lines: ['表單、範本都幫你準備好了，填空就好！', '這份同意書，記得請家長簽名喔。', '歸檔完畢，下一份！', '別再從零開始寫企劃書了。'] }
 }
-const ORDER: Cat[] = ['all', 'teach', 'sponsor', 'lecturer', 'activity', 'template']
+// 會員功能隱藏時，會員限定的團隊活動、模板整個不顯示
+const ORDER: Cat[] = (['all', 'teach', 'sponsor', 'lecturer', 'activity', 'template'] as Cat[]).filter(c => MEMBERS_VISIBLE || !isMemberCat(c))
 
 export { ENTRIES }
 const rank = (e: Entry) => (e.review ? 100 + (e.review.rating || 2.5) * 10 : 0)
@@ -269,7 +270,7 @@ export default function Resources() {
       <section className="db-stage" style={{ backgroundColor: p.bg }}>
         <div className="hero-inner">
           <h1>公開資料庫</h1>
-          <p className="lede">贊助、教學資源和講師，人人都能查。團隊活動和模板開放給島鏈會員。</p>
+          <p className="lede">贊助、教學資源和講師，人人都能查。{MEMBERS_VISIBLE && '團隊活動和模板開放給島鏈會員。'}</p>
           <div className="stage-box">
             <button type="button" className="mascot-btn" onClick={talk.next} aria-label="換一句話">
               <Mascot cat={cat} talking={talk.talking} />
@@ -372,13 +373,13 @@ function PublicNote() {
         <h2>{member ? '公開資料和會員資源都在這裡' : '這裡的資料都是公開資訊'}</h2>
         <p>{member
           ? `共 ${ENTRIES.length} 筆。團隊活動和模板只有會員看得到，會員社團分享的教案在會員教案庫。`
-          : `共 ${PUBLIC_ENTRIES.length} 筆，整理自布穀島社的資源清單，任何人都能查。團隊活動、模板和會員社團分享的教案只開放給島鏈會員。`}</p>
+          : `共 ${PUBLIC_ENTRIES.length} 筆，整理自布穀島社的資源清單，任何人都能查。${MEMBERS_VISIBLE ? '團隊活動、模板和會員社團分享的教案只開放給島鏈會員。' : ''}`}</p>
       </div>
-      <div className="public-note-actions">
+      {MEMBERS_VISIBLE && <div className="public-note-actions">
         {member
           ? <a className="btn primary" href={to('lessons')}>前往會員教案庫</a>
           : <><a className="btn primary" href={to('join')}>申請成為會員</a><a className="btn ghost" href={to('lessons')}>會員教案庫</a></>}
-      </div>
+      </div>}
     </div>
   )
 }

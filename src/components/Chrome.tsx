@@ -1,5 +1,5 @@
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { Logo, routesFor, to } from '@/lib/site'
+import { Logo, MEMBERS_VISIBLE, routesFor, to } from '@/lib/site'
 import type { RouteId } from '@/lib/site'
 import type { ReactElement, ReactNode } from 'react'
 import { isApproved, useMember } from '@/lib/member'
@@ -21,7 +21,7 @@ export function SiteHeader({ route: raw, tone }: { route: string; tone: 'light' 
         {signedIn && <NotificationLink key={m.profile?.id} current={raw === 'notifications'} />}
         {signedIn
           ? <MeButton name={clubName || m.profile?.name || ''} avatar={m.profile?.avatar_url || ''} current={route === 'member'} />
-          : route !== 'join' && <a className="pill" href={to('join')}>加入會員</a>}
+          : MEMBERS_VISIBLE && route !== 'join' && <a className="pill" href={to('join')}>加入會員</a>}
         <Sheet>
           <SheetTrigger asChild>
             <button className="menu-btn" type="button" aria-label="開啟選單">

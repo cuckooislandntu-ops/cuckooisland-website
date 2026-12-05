@@ -4,13 +4,15 @@
 import { createClient } from '@supabase/supabase-js'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import { useEffect, useSyncExternalStore } from 'react'
+import { MEMBERS_VISIBLE } from '@/lib/site'
 
 const SUPABASE_URL = 'https://yvoxjmfemdtswpkaqiim.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_YexEM7Mlxt0X_ic6SqrlQw_N_3lSUj7'
 
 declare const __PATH_ROUTES__: boolean
 // claude.ai 預覽版沒辦法連到 Supabase，會員功能只在正式網站開啟
-export const MEMBER_ENABLED = typeof __PATH_ROUTES__ !== 'undefined' && __PATH_ROUTES__ && !!SUPABASE_KEY
+// site.tsx 的 MEMBERS_VISIBLE 關掉時，也不連 Supabase、不顯示登入與留言
+export const MEMBER_ENABLED = MEMBERS_VISIBLE && typeof __PATH_ROUTES__ !== 'undefined' && __PATH_ROUTES__ && !!SUPABASE_KEY
 
 export type ContactMethod = '' | 'line' | 'ig' | 'email' | 'phone' | 'fb' | 'other'
 export type Profile = {

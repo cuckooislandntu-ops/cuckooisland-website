@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { startStory } from '@/story/engine'
-import { Logo, to } from '@/lib/site'
+import { Logo, MEMBERS_VISIBLE, to } from '@/lib/site'
 import { isApproved, useMember } from '@/lib/member'
 
 const Chevron = () => <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -119,7 +119,7 @@ export default function Home({ onTone }: { onTone: (t: 'light' | 'dark') => void
               <svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M13 7c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V6c-3-1-6-1-9 1z" /><path d="M13 7v14" /></svg>
               <h3>共享資源</h3>
               <p>你上傳一份教案，就能用到其他社團的教案、講師名單與贊助資訊。</p>
-              <div className="go"><a href={to('resources')}>查資料庫</a><a href={to('member')}>會員資源</a></div>
+              <div className="go"><a href={to('resources')}>查資料庫</a>{MEMBERS_VISIBLE && <a href={to('member')}>會員資源</a>}</div>
             </div>
             <div className="route">
               <svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M13 23V11" /><path d="M13 14c0-4 3-7 8-7 0 5-3 7-8 7z" /><path d="M13 17c0-3-2-6-7-6 0 4 2 6 7 6z" /></svg>
@@ -154,18 +154,20 @@ export default function Home({ onTone }: { onTone: (t: 'light' | 'dark') => void
             <div className="panel rv">
               <p className="vision">願有一天，每座投入教育的島嶼，都能突破圈層限制，形成彼此支持的島鏈。</p>
               <h2>你在教育服務性社團嗎？</h2>
-              <p className="panel-lede">帶營隊、課輔、偏鄉或國際教育服務的社團，歡迎一起加入島鏈。</p>
-              <ol className="join-steps">
+              <p className="panel-lede">{MEMBERS_VISIBLE ? '帶營隊、課輔、偏鄉或國際教育服務的社團，歡迎一起加入島鏈。' : '帶營隊、課輔、偏鄉或國際教育服務的社團，歡迎先逛逛資料庫，或到 IG 私訊認識我們。'}</p>
+              {MEMBERS_VISIBLE && <ol className="join-steps">
                 <li><b>填寫會員申請表單</b><span>約 15 分鐘，由社團幹部代表填寫。</span></li>
                 <li><b>填寫社團訪談文件</b><span>分享你們的做法和真正需要的支持，經你們審稿後才會公開。</span></li>
                 <li><b>正式加入島鏈</b><span>收到整理好的教案、贊助資訊與講師名單，也能看到其他社團的經驗整理。</span></li>
-              </ol>
+              </ol>}
               <div className="btns">
-                {member
+                {!MEMBERS_VISIBLE
+                  ? <><a className="btn primary" href={to('resources')}>逛逛資料庫</a><a className="btn ghost" href={to('match')}>需求媒合</a></>
+                  : member
                   ? <><a className="btn primary" href={to('member')}>到會員專區</a><a className="btn ghost" href={to('handbook')}>打開經營手冊</a></>
                   : <><a className="btn primary" href={to('join')}>替社團申請加入</a><a className="btn ghost" href={to('resources')}>先逛逛資料庫</a></>}
               </div>
-              <p className="panel-others">島鏈會員以社團為單位。是資源單位、講師或個人？歡迎到<a href={to('match')}>需求媒合</a>提供資源。</p>
+              <p className="panel-others">{MEMBERS_VISIBLE && '島鏈會員以社團為單位。'}是資源單位、講師或個人？歡迎到<a href={to('match')}>需求媒合</a>提供資源。</p>
               <p style={{ margin: 0 }}><a className="ig" href="https://www.instagram.com/cuckoo_island/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>@cuckoo_island</a><a className="about-link" href={to('about')}>認識布穀島社</a></p>
             </div>
           </div>

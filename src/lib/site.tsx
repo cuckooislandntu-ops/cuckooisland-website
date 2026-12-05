@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
 import { LOGO_SRC } from './logo'
 
+/** 會員功能總開關：false＝正式網站先隱藏所有會員相關的東西（加入會員、會員專區、經營手冊、會員教案庫、
+ *  登入、留言、會員限定的團隊活動與模板）。要重新開放，改成 true 再部署即可。 */
+export const MEMBERS_VISIBLE = false
+/** 開關關閉時看不到的頁面：直接打網址會回到首頁 */
+export const MEMBER_ROUTES = new Set(['join', 'member', 'handbook', 'lessons', 'notifications', 'logout'])
+const hiddenRoute = (id: string) => !MEMBERS_VISIBLE && (MEMBER_ROUTES.has(id) || id.startsWith('lesson-'))
+
 export type RouteId = '' | 'about' | 'join' | 'resources' | 'map' | 'handbook' | 'events' | 'column' | 'match' | 'lessons' | 'member' | 'privacy' | 'logout'
 
 export const NAV: { group: string; items: { id: RouteId; label: string; desc: string }[] }[] = [
@@ -22,9 +29,10 @@ export const NAV: { group: string; items: { id: RouteId; label: string; desc: st
     { id: 'lessons', label: '會員教案庫', desc: '會員社團分享的教案' },
   ] },
 ]
+const SHOWN_NAV = NAV.filter(g => MEMBERS_VISIBLE || g.group !== '島鏈會員')
 export const ALL_ROUTES = NAV.flatMap(g => g.items)
 /** 已登入的會員不用再看到「加入會員」：選單、頁尾都拿掉這一項 */
-export const routesFor = (member: boolean) => NAV.map(g => ({ ...g, items: g.items.filter(it => !(member && it.id === 'join')) }))
+export const routesFor = (member: boolean) => SHOWN_NAV.map(g => ({ ...g, items: g.items.filter(it => !(member && it.id === 'join')) }))
 // Two URL styles. The real site (Vite build on Vercel) uses normal paths like /join and /column/friends-1,
 // so Google can index every page. The single-file claude.ai preview can't serve paths, so it keeps #join.
 declare const __PATH_ROUTES__: boolean
@@ -53,8 +61,11 @@ function fromPath(path: string): string | null {
   return PAGE_IDS.has(p) ? p : null
 }
 function read(): string {
-  if (!PATH_ROUTES) return fromHash() ?? ''
-  return fromPath(location.pathname) ?? ''
+  const id = (!PATH_ROUTES ? fromHash() : fromPath(location.pathname)) ?? ''
+  if (!hiddenRoute(id)) return id
+  // 會員功能隱藏中：會員相關網址回到首頁
+  if (PATH_ROUTES) history.replaceState(null, '', '/'); else history.replaceState(null, '', location.pathname + location.search)
+  return ''
 }
 
 /** 程式裡換頁（例如存檔後到新教案）：路徑模式不重新載入整個網站 */

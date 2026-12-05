@@ -20,13 +20,16 @@ const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8')
 const gen = fs.readFileSync(path.join(ROOT, 'src', 'generated', 'content.ts'), 'utf8')
 const { ENTRIES, POSTS, EVENTS = [] } = JSON.parse(gen.slice(gen.indexOf('{'), gen.lastIndexOf('}') + 1))
 const count = cat => ENTRIES.filter(e => e.cat === cat).length
+// src/lib/site.tsx 的會員功能總開關；關閉時會員相關頁面不收錄、不進 sitemap
+const MEMBERS_VISIBLE = /export const MEMBERS_VISIBLE = true/.test(fs.readFileSync(path.join(ROOT, 'src', 'lib', 'site.tsx'), 'utf8'))
+const MEMBER_PAGES = new Set(['join', 'member', 'handbook', 'lessons', 'notifications', 'logout'])
 
 // ---------- 每一頁的標題與摘要（搜尋結果下方那行字） ----------
 const PAGES = [
   { id: '', title: `${NAME}｜串聯全台教育服務性社團`, desc: '布穀島社串聯全台教育服務性社團，整理教案、贊助、講師與團隊活動資源，讓服務隊、課輔與營隊社團的幹部交流經驗、共享資源、一起成長。' },
   { id: 'about', title: `關於我們｜${NAME}`, desc: '布穀島社的願景、起源與角色：一群服務性社團的夥伴，希望每座投入教育的島嶼都能突破圈層限制，串成彼此支持的島鏈。' },
   { id: 'join', title: `加入會員｜${NAME}`, desc: '教育服務性社團申請加入布穀島社島鏈：填寫申請表約 15 分鐘，即可取得整理好的教案、贊助與講師資源，並優先收到活動與贊助資訊。' },
-  { id: 'resources', title: `公開資料庫｜${NAME}`, desc: `給服務性社團的公開資料庫：${count('teach')} 筆教學資源、${count('sponsor')} 筆贊助資源與講師名單，附小編評分；團隊活動與文件模板開放給島鏈會員。` },
+  { id: 'resources', title: `公開資料庫｜${NAME}`, desc: `給服務性社團的公開資料庫：${count('teach')} 筆教學資源、${count('sponsor')} 筆贊助資源與講師名單，附小編評分${MEMBERS_VISIBLE ? '；團隊活動與文件模板開放給島鏈會員' : ''}。` },
   { id: 'map', title: `社團地圖｜${NAME}`, desc: '全台教育服務性社團地圖：看看各社團在哪些學校、部落與社區服務，並閱讀《布穀好朋友》社團介紹。' },
   { id: 'handbook', title: `教育服務性社團生存指南｜經營手冊｜${NAME}`, desc: '教育服務性社團生存指南：招生、經費、教案、營隊安全、與學校溝通、交接，一屆屆累積下來的做法，會員可線上閱讀與留言補充。' },
   { id: 'events', title: `活動｜${NAME}`, desc: '布穀島社的交流活動報名資訊與活動紀錄。' },
@@ -78,7 +81,7 @@ function write(rel, html) {
 
 const image = u => abs(u && !u.startsWith('data:') ? u : '/og.png')
 const urls = []
-for (const p of PAGES) {
+for (const p of PAGES.map(p => !MEMBERS_VISIBLE && MEMBER_PAGES.has(p.id) ? { ...p, noindex: true } : p)) {
   const url = urlOf(p.id)
   const jsonld = p.id ? [] : [ORG, { '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, url: SITE + '/' }]
   write(p.id ? `p/${p.id}.html` : 'index.html', render({ url, title: p.title, desc: p.desc, image: abs('/og.png'), jsonld, noindex: p.noindex }))

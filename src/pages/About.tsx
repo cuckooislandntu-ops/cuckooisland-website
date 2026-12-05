@@ -7,7 +7,7 @@ import { PageShell } from '@/components/Chrome'
 import Construction from '@/components/Construction'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { PillTab, PillTabsList } from '@/components/PillTabs'
-import { to } from '@/lib/site'
+import { MEMBERS_VISIBLE, to } from '@/lib/site'
 import { isApproved, useMember } from '@/lib/member'
 
 const HOLES = [
@@ -130,7 +130,9 @@ export default function About() {
           <h2>這座島還在長大</h2>
           <p>{member ? '謝謝你們一起撐起島鏈。' : '如果你也在社團裡扛著，歡迎一起來。'}</p>
           <div className="btns" style={{ marginTop: 6 }}>
-            {member
+            {!MEMBERS_VISIBLE
+              ? <><a className="btn primary" href="https://www.instagram.com/cuckoo_island/" target="_blank" rel="noopener noreferrer">到 IG 私訊我們</a><a className="btn ghost" href={to('resources')}>先逛逛資料庫</a></>
+              : member
               ? <><a className="btn primary" href={to('member')}>到會員專區</a><a className="btn ghost" href={to('resources')}>逛逛資料庫</a></>
               : <><a className="btn primary" href={to('join')}>申請加入島鏈</a><a className="btn ghost" href={to('resources')}>先逛逛資料庫</a></>}
           </div>

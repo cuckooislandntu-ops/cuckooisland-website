@@ -4,7 +4,7 @@ import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { CLUBS, CLUB_INTROS, CLUB_SERIES, COLUMN_POSTS, EVENTS, REGION_LABEL, SERIES_INFO, STATUS_LABEL, eventStatus, weekday } from '@/lib/content'
 import type { Event, Region, Series } from '@/lib/content'
 import EditLink from '@/components/EditLink'
-import { to } from '@/lib/site'
+import { MEMBERS_VISIBLE, to } from '@/lib/site'
 import MatchScene, { type Beat } from '@/components/MatchScene'
 import SchoolCampForm from '@/components/SchoolCampForm'
 import { PillTab, PillTabsList } from '@/components/PillTabs'
@@ -23,7 +23,7 @@ const ClubLeafletMap = lazy(() => import('@/components/ClubLeafletMap'))
 const IG = () => <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>
 
 export function ClubMap() {
-  const member = isApproved(useMember())
+  const member = isApproved(useMember()) || !MEMBERS_VISIBLE // 會員功能隱藏時，一律顯示「私訊 IG」的版本
   const [region, setRegion] = useState<Region | null>(null)
   // 從社團介紹按「在社團地圖上看」過來時，直接展開那個社團
   const [pick, setPick] = useState<string | null>(() => { const v = takeClub(); return v && CLUBS.some(c => c.id === v) ? v : null })
@@ -154,7 +154,7 @@ const SERIES_DESC: Record<Series, string> = {
 }
 const PAGE = 9
 export function Column() {
-  const member = isApproved(useMember())
+  const member = isApproved(useMember()) || !MEMBERS_VISIBLE // 會員功能隱藏時，投稿一律走 IG
   const allSeries = (Object.keys(SERIES_INFO) as Series[]).filter(k => k !== CLUB_SERIES)
   const series = allSeries.filter(k => COLUMN_POSTS.some(p => p.series === k))
   const [f, setF] = useState<Series | null>(() => { const v = takeSeries(); return v && series.includes(v as Series) ? (v as Series) : null })
@@ -234,10 +234,10 @@ const PARTNERS = {
       { h: '不用自己扛了', p: '資源接上之後，社團專心把營隊帶好。' },
     ],
     items: [
-      { h: '提出需求', p: '缺講師、志工、物資、器材或場地時，布穀島社協助從會員、合作單位與資料庫裡找。' },
+      { h: '提出需求', p: '缺講師、志工、物資、器材或場地時，布穀島社協助從社團、合作單位與資料庫裡找。' },
       { h: '接到學校的營隊邀請', p: '學校在這一頁提出營隊需求，我們會把地區、時間和主題合適的邀請轉給你們。' },
       { h: '用到改編好的教案', p: '教育組織的課堂教案，可以一起改成適合營隊的版本，混齡、時間更短也能用。' },
-      { h: '加入島鏈，消息先到', p: '會員會優先收到活動與贊助品的消息，也能用布穀島社的名義對外聯絡。' },
+      ...(MEMBERS_VISIBLE ? [{ h: '加入島鏈，消息先到', p: '會員會優先收到活動與贊助品的消息，也能用布穀島社的名義對外聯絡。' }] : []),
     ],
     note: '社團的需求表單準備中，現在可以先到 IG 私訊我們。',
   },
@@ -302,7 +302,7 @@ function RoleCta({ k, formOpen, openForm }: { k: PartnerKey; formOpen: boolean; 
   const member = isApproved(useMember())
   if (k === 'club') return (
     <div className="role-cta">
-      {member ? <a className="btn primary" href={to('member')}>到會員專區</a> : <a className="btn primary" href={to('join')}>申請加入島鏈</a>}
+      {!MEMBERS_VISIBLE ? null : member ? <a className="btn primary" href={to('member')}>到會員專區</a> : <a className="btn primary" href={to('join')}>申請加入島鏈</a>}
       <a className="btn ghost" href={IG_LINK} target="_blank" rel="noopener noreferrer">到 IG 私訊提出需求</a>
     </div>
   )
