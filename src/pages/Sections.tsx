@@ -298,6 +298,8 @@ const ROLE_KEYS = Object.keys(PARTNERS) as PartnerKey[]
 const ROLE_COLOR: Record<PartnerKey, string> = { club: '#F4A7A0', school: '#B7A6D9', company: '#F7C948', org: '#6FCFD5' }
 const IG_LINK = 'https://www.instagram.com/cuckoo_island/'
 
+const SHOW_SCHOOL_FORM = false
+
 function RoleCta({ k, formOpen, openForm }: { k: PartnerKey; formOpen: boolean; openForm: () => void }) {
   const member = isApproved(useMember())
   if (k === 'club') return (
@@ -306,7 +308,8 @@ function RoleCta({ k, formOpen, openForm }: { k: PartnerKey; formOpen: boolean; 
       <a className="btn ghost" href={IG_LINK} target="_blank" rel="noopener noreferrer">到 IG 私訊提出需求</a>
     </div>
   )
-  if (k === 'school') return formOpen
+  // 學校的營隊需求表單（填完產生需求卡）先不放；要放回來，把 SHOW_SCHOOL_FORM 改成 true
+  if (k === 'school' && SHOW_SCHOOL_FORM) return formOpen
     ? <div className="sf-wrap"><h3 className="sf-title">學校營隊需求</h3><SchoolCampForm /></div>
     : <div className="sf-open"><button className="btn primary" type="button" aria-expanded={false} onClick={openForm}>填寫營隊需求</button><span>約 3 分鐘，四個段落，填完會產生一張需求卡</span></div>
   return <div className="role-cta"><a className="btn primary" href={IG_LINK} target="_blank" rel="noopener noreferrer">到 IG 私訊聊聊合作</a></div>
@@ -356,6 +359,16 @@ export function Match() {
   })
   return (
     <PageShell kind="match" title="服務需求媒合" tint="#BFE3E6" lede="社團、學校、企業和教育組織，在這裡找到彼此。">
+      {/* 需求媒合目前是構想，還沒有正式上線；正式開放後拿掉這張卡 */}
+      <div className="public-note" role="note" style={{ borderLeftColor: '#4FB5C0' }}>
+        <div>
+          <h2>這一頁是構想，還不是正式上線的服務</h2>
+          <p>需求媒合是布穀島社正在發想的概念，下面寫的是我們想像中的運作方式，目前還沒有實際開放。如果你對這個想法有興趣、想一起試試看，歡迎找我們聊聊。</p>
+        </div>
+        <div className="public-note-actions">
+          <a className="btn primary" href={IG_LINK} target="_blank" rel="noopener noreferrer">到 IG 找我們聊聊</a>
+        </div>
+      </div>
       <Roles role={role} setRole={setRole} />
       <section aria-labelledby="how-title">
         <h2 id="how-title">媒合怎麼進行</h2>
